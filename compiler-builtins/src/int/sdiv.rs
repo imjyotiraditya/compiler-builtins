@@ -142,7 +142,13 @@ intrinsics! {
             b = b.wrapping_neg();
         }
 
-        let tr = __udivmodsi4(a as u32, b as u32);
+        // On most AVR cores `__udivmodsi4` is a naked function, which has no
+        // Rust signature; this is the C signature its registers follow.
+        unsafe extern "C" {
+            #[link_name = "__udivmodsi4"]
+            fn udivmodsi4(n: u32, d: u32) -> u64;
+        }
+        let tr = unsafe { udivmodsi4(a as u32, b as u32) };
         let mut t = tr as u32 as i32;
         let mut r = (tr >> 32) as u32 as i32;
 
